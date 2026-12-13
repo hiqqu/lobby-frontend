@@ -20,12 +20,12 @@
   --slot-free-title: #064e3b;
   --slot-free-meta: #047857;
 
-  /* Eigene Zeiten (Sekundär = Blau) */
-  --block-own-bg: #dbeafe;
-  --block-own-border: #93c5fd;
+  /* Eigene Zeiten (Neutrale Fläche + blauer Akzentstreifen) */
+  --block-own-bg: #eef1f3;
+  --block-own-border: #c5ccd4;
   --block-own-accent: #2563eb;
-  --block-own-title: #1e3a8a;
-  --block-own-meta: #1d4ed8;
+  --block-own-title: #111814;
+  --block-own-meta: #4b5563;
 
   /* Andere Teilnehmer (Neutral + linker Akzent) */
   --block-other-bg: #e7eae5;
@@ -64,12 +64,12 @@
   --slot-free-title: #a7f3d0;
   --slot-free-meta: #6ee7b7;
 
-  /* Eigene Zeiten (deckend!) */
-  --block-own-bg: #132035;
-  --block-own-border: #1e3a5f;
+  /* Eigene Zeiten (deckend, neutral + blauer Akzentstreifen) */
+  --block-own-bg: #22292d;
+  --block-own-border: #37434b;
   --block-own-accent: #60a5fa;
-  --block-own-title: #dbeafe;
-  --block-own-meta: #93c5fd;
+  --block-own-title: #f4f7f5;
+  --block-own-meta: #a1b0a8;
 
   /* Andere Teilnehmer (deckend!) */
   --block-other-bg: #1f2421;

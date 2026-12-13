@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { computed } from 'vue'
 import { Pencil, Trash2 } from '@lucide/vue'
 import type { DayOfWeek, TimeBlock } from '@/types/TimeBlock'
 
@@ -8,38 +9,74 @@ const props = defineProps<{
   days: { key: DayOfWeek; label: string }[]
 }>()
 defineEmits<{ (e: 'edit', block: TimeBlock): void; (e: 'delete', id: number): void }>()
-function dayLabel(key: DayOfWeek) {
-  return props.days.find((d) => d.key === key)?.label ?? key
+
+const fullDayNames: Record<DayOfWeek, string> = {
+  MONDAY: 'Montag',
+  TUESDAY: 'Dienstag',
+  WEDNESDAY: 'Mittwoch',
+  THURSDAY: 'Donnerstag',
+  FRIDAY: 'Freitag',
+  SATURDAY: 'Samstag',
+  SUNDAY: 'Sonntag',
 }
+
+const groupedFreeSlots = computed(() =>
+  props.days
+    .map((d) => ({
+      key: d.key,
+      label: fullDayNames[d.key],
+      items: props.freeSlots.filter((s) => s.day === d.label),
+    }))
+    .filter((g) => g.items.length > 0),
+)
+
+const groupedMyBlocks = computed(() =>
+  props.days
+    .map((d) => ({
+      key: d.key,
+      label: fullDayNames[d.key],
+      items: props.myTimeBlocks
+        .filter((b) => b.dayOfWeek === d.key)
+        .slice()
+        .sort((a, b) => a.startTime.localeCompare(b.startTime)),
+    }))
+    .filter((g) => g.items.length > 0),
+)
 </script>
 
 <template>
   <div class="bottom-grid">
     <section class="panel-card panel-free">
       <h3>Gemeinsame freie Slots</h3>
-      <div class="slot-row" v-for="slot in freeSlots" :key="slot.id">
-        <span class="slot-dot"></span>
-        <span class="slot-day">{{ slot.day }}</span>
-        <span class="slot-time">{{ slot.startTime }}–{{ slot.endTime }}</span>
-        <span class="slot-duration">{{ slot.duration }}</span>
+      <div class="panel-list">
+        <div class="day-group" v-for="group in groupedFreeSlots" :key="group.key">
+          <div class="day-heading">{{ group.label }}</div>
+          <div class="slot-row" v-for="slot in group.items" :key="slot.id">
+            <span class="slot-dot"></span>
+            <span class="slot-time">{{ slot.startTime }}–{{ slot.endTime }}</span>
+            <span class="slot-duration">{{ slot.duration }}</span>
+          </div>
+        </div>
       </div>
     </section>
     <section class="panel-card panel-mine">
       <h3>Meine Zeiten</h3>
-      <div class="my-row" v-for="block in myTimeBlocks" :key="block.id">
-        <div class="my-info">
-          <span class="slot-day">{{ dayLabel(block.dayOfWeek) }}</span>
-          <span class="slot-time">
-            {{ block.startTime.slice(0, 5) }}–{{ block.endTime.slice(0, 5) }}
-          </span>
-        </div>
-        <div class="row-actions">
-          <button type="button" class="icon-btn" @click="$emit('edit', block)">
-            <Pencil :size="15" />
-          </button>
-          <button type="button" class="icon-btn" @click="$emit('delete', block.id)">
-            <Trash2 :size="15" />
-          </button>
+      <div class="panel-list">
+        <div class="day-group" v-for="group in groupedMyBlocks" :key="group.key">
+          <div class="day-heading">{{ group.label }}</div>
+          <div class="my-row" v-for="block in group.items" :key="block.id">
+            <span class="slot-time">
+              {{ block.startTime.slice(0, 5) }}–{{ block.endTime.slice(0, 5) }}
+            </span>
+            <div class="row-actions">
+              <button type="button" class="icon-btn" @click="$emit('edit', block)">
+                <Pencil :size="15" />
+              </button>
+              <button type="button" class="icon-btn" @click="$emit('delete', block.id)">
+                <Trash2 :size="15" />
+              </button>
+            </div>
+          </div>
         </div>
       </div>
     </section>
@@ -52,17 +89,13 @@ function dayLabel(key: DayOfWeek) {
 }
 .panel-mine {
   grid-area: mine;
-  position: sticky;
-  top: 1.5rem;
-  max-height: calc(100vh - 3rem);
-  overflow-y: auto;
+  height: 100%;
+  min-height: 0;
 }
 .panel-free {
   grid-area: free;
-  position: sticky;
-  top: 1.5rem;
-  max-height: calc(100vh - 3rem);
-  overflow-y: auto;
+  height: 100%;
+  min-height: 0;
 }
 @media (max-width: 1499px) {
   .bottom-grid {
@@ -70,20 +103,31 @@ function dayLabel(key: DayOfWeek) {
     display: flex;
     flex-direction: column;
     gap: 1.25rem;
-    position: sticky;
-    top: 1.5rem;
+    height: 100%;
+    min-height: 0;
+    overflow: hidden;
   }
   .panel-mine,
   .panel-free {
     grid-area: auto;
-    position: static;
-    max-height: none;
-    overflow-y: visible;
+    flex: 1;
+    min-height: 0;
+    height: auto;
   }
 }
 @media (max-width: 1099px) {
   .bottom-grid {
-    position: static;
+    height: auto;
+    overflow: visible;
+  }
+  .panel-mine,
+  .panel-free {
+    flex: none;
+    height: auto;
+    overflow: visible;
+  }
+  .panel-list {
+    overflow-y: visible;
   }
 }
 @media (max-width: 1099px) and (min-width: 641px) {
@@ -99,26 +143,44 @@ function dayLabel(key: DayOfWeek) {
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-card);
   padding: 1.25rem 1.5rem;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
 }
 .panel-card h3 {
   font-size: 0.95rem;
   font-weight: 600;
   margin-bottom: 0.5rem;
+  flex-shrink: 0;
+}
+.panel-list {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+.day-group {
+  margin-bottom: 0.9rem;
+}
+.day-group:last-child {
+  margin-bottom: 0;
+}
+.day-heading {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  letter-spacing: 0.02em;
+  margin-bottom: 0.25rem;
 }
 .slot-row {
   display: flex;
   align-items: center;
   gap: 0.6rem;
-  padding: 0.65rem 0;
+  padding: 0.5rem 0;
   border-bottom: 1px solid var(--color-border);
-}
-.slot-day {
-  min-width: 1.75rem;
-  font-weight: 600;
 }
 .slot-time {
   font-variant-numeric: tabular-nums;
-  color: var(--text-muted);
+  color: var(--text-primary);
 }
 .slot-duration {
   margin-left: auto;
@@ -130,18 +192,6 @@ function dayLabel(key: DayOfWeek) {
   font-size: 0.75rem;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
-}
-.my-info {
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
-}
-.slot-row {
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
-  padding: 0.75rem 0;
-  border-bottom: 1px solid var(--color-border);
 }
 .slot-dot {
   width: 8px;
@@ -157,7 +207,7 @@ function dayLabel(key: DayOfWeek) {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 0.6rem 0;
+  padding: 0.45rem 0;
   border-bottom: 1px solid var(--color-border);
 }
 .my-row:last-child {
