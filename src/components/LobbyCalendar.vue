@@ -1,16 +1,20 @@
 <script setup lang="ts">
 import type { DayOfWeek, TimeBlock } from '@/types/TimeBlock'
 import { toMinutes, formatMinutes, mergeRanges, type Range } from '@/utils/time'
+import { participantAccentVar } from '@/utils/participants'
 
 const props = defineProps<{
   days: { key: DayOfWeek; label: string }[]
   hours: number[]
   minHour: number
   currentUser: string
+  participants: string[]
   showFreeSlots: boolean
   timeBlocks: TimeBlock[]
   hiddenPeople: string[]
-  freeSlotsForDay: (day: DayOfWeek) => { id: string; startTime: string; endTime: string }[]
+  freeSlotsForDay: (
+    day: DayOfWeek,
+  ) => { id: string; startTime: string; endTime: string; duration: string }[]
 }>()
 
 function blocksForDay(day: DayOfWeek) {
@@ -52,6 +56,13 @@ function blocksForDay(day: DayOfWeek) {
   const totalCols = Math.max(1, colEnds.length)
   return result.map((b) => ({ ...b, totalCols }))
 }
+function formatBlockTime(time: string, compact: boolean) {
+  if (compact) {
+    return time.slice(0, 5).replace(':00', '')
+  } else {
+    return time.slice(0, 5)
+  }
+}
 function blockStyle(block: {
   startTime: string
   endTime: string
@@ -63,10 +74,10 @@ function blockStyle(block: {
   const height = (toMinutes(block.endTime) - toMinutes(block.startTime)) * 0.8
   const total = block.totalCols ?? 1
   return {
-    top: `${top}px`,
-    height: `${height}px`,
-    left: `calc(${(col / total) * 100}% + 4px)`,
-    width: `calc(${100 / total}% - 8px)`,
+    top: `${top + 1}px`,
+    height: `${Math.max(0, height - 2)}px`,
+    left: `calc(${(col / total) * 100}% + 3px)`,
+    width: `calc(${100 / total}% - 6px)`,
   }
 }
 </script>
@@ -90,10 +101,17 @@ function blockStyle(block: {
           :key="block.id"
           class="time-block"
           :class="{ 'is-me': block.personName === currentUser }"
-          :style="blockStyle(block)"
+          :style="{
+            ...blockStyle(block),
+            '--member-accent': participantAccentVar(block.personName, participants, currentUser),
+          }"
         >
           <strong>{{ block.personName }}</strong>
-          <span>{{ block.startTime.slice(0, 5) }}–{{ block.endTime.slice(0, 5) }}</span>
+          <span
+            >{{ formatBlockTime(block.startTime, block.totalCols >= 3) }}–{{
+              formatBlockTime(block.endTime, block.totalCols >= 3)
+            }}</span
+          >
         </div>
         <div
           v-for="slot in showFreeSlots ? freeSlotsForDay(day.key) : []"
@@ -101,10 +119,8 @@ function blockStyle(block: {
           class="free-slot"
           :style="blockStyle(slot)"
         >
-          <strong>
-            {{ day.label }}
-          </strong>
-          <span> {{ slot.startTime }}–{{ slot.endTime }} </span>
+          <strong>Frei · {{ slot.duration }}</strong>
+          <span>{{ slot.startTime }}–{{ slot.endTime }}</span>
         </div>
       </div>
     </div>
@@ -116,16 +132,18 @@ function blockStyle(block: {
   background: var(--bg-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
   overflow: hidden;
 }
 .calender-header {
   display: grid;
-  grid-template-columns: 64px repeat(7, 1fr);
+  grid-template-columns: 56px repeat(7, 1fr);
+  background: var(--bg-subtle);
   border-bottom: 1px solid var(--color-border);
 }
 .calender-body {
   display: grid;
-  grid-template-columns: 64px repeat(7, 1fr);
+  grid-template-columns: 56px repeat(7, 1fr);
 }
 .day-header {
   text-align: center;
@@ -139,44 +157,79 @@ function blockStyle(block: {
   font-size: 0.75rem;
   color: var(--text-muted);
   padding-top: 4px;
+  font-variant-numeric: tabular-nums;
 }
 .day-column {
   position: relative;
-  border-left: 1px solid var(--color-border);
+  border-left: 1px solid var(--color-grid-line);
   overflow: hidden;
 }
 .hour-cell {
   height: 48px;
-  border-bottom: 1px solid var(--color-border);
+  border-bottom: 1px solid var(--color-grid-line);
 }
+
 .time-block {
   position: absolute;
   left: 4px;
   border-radius: 6px;
-  padding: 4px 8px;
+  padding: 4px 6px;
   font-size: 0.8rem;
-  background: var(--color-muted);
-  border: 1px solid var(--color-border);
+  background: var(--block-other-bg);
+  border: 1px solid var(--block-other-border);
+  border-left: 3px solid var(--member-accent);
+  color: var(--block-other-title);
   display: flex;
   flex-direction: column;
   overflow: hidden;
+  container-type: inline-size;
 }
+.time-block strong {
+  font-size: 0.78rem;
+  line-height: 1.25;
+  color: var(--block-other-title);
+}
+.time-block span {
+  font-size: 0.7rem;
+  color: var(--block-other-meta);
+}
+.time-block span,
+.free-slot span {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
 .time-block.is-me {
-  background: var(--color-primary-soft);
-  color: var(--color-primary);
-  border-color: var(--color-primary);
-  border-left: 3px solid var(--color-primary);
+  background: var(--block-own-bg);
+  color: var(--block-own-title);
+  border-color: var(--block-own-border);
+  border-left: 3px solid var(--block-own-accent);
+}
+.time-block.is-me strong {
+  color: var(--block-own-title);
+}
+.time-block.is-me span {
+  color: var(--block-own-meta);
 }
 .free-slot {
   position: absolute;
   border-radius: 6px;
-  padding: 4px 8px;
+  padding: 4px 7px;
   font-size: 0.8rem;
-  background: rgba(128, 128, 128, 0.08);
-  color: var(--text-primary);
-  border: 1.5px dashed var(--text-muted);
+  background: var(--slot-free-bg);
+  color: var(--slot-free-title);
+  border: 1.5px solid var(--slot-free-border);
   display: flex;
   flex-direction: column;
   overflow: hidden;
+}
+.free-slot strong {
+  font-size: 0.78rem;
+  line-height: 1.25;
+  color: var(--slot-free-title);
+}
+.free-slot span {
+  font-size: 0.7rem;
+  color: var(--slot-free-meta);
 }
 </style>

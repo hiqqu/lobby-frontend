@@ -90,32 +90,39 @@ onMounted(loadTimeBlocks)
     @create="openCreate()"
   />
   <main class="lobby-Main">
-    <LobbyToolbar
-      :participants="participants"
-      :current-user="currentUser"
-      v-model:min-hour="minHour"
-      v-model:max-hour="maxHour"
-      v-model:min-hours="minHours"
-      v-model:show-free-slots="showFreeSlots"
-      v-model:hidden-people="hiddenPeople"
-    />
-    <LobbyCalendar
-      :days="days"
-      :hours="hours"
-      :min-hour="minHour"
-      :current-user="currentUser"
-      :show-free-slots="showFreeSlots"
-      :time-blocks="timeBlocks"
-      :hidden-people="hiddenPeople"
-      :free-slots-for-day="freeSlotsForDay"
-    />
-    <LobbySummary
-      :free-slots="freeSlots"
-      :my-time-blocks="myTimeBlocks"
-      :days="days"
-      @edit="openEdit"
-      @delete="deleteTimeBlock"
-    />
+    <div class="lobby-layout">
+      <div class="toolbar-area">
+        <LobbyToolbar
+          :participants="participants"
+          :current-user="currentUser"
+          v-model:min-hour="minHour"
+          v-model:max-hour="maxHour"
+          v-model:min-hours="minHours"
+          v-model:show-free-slots="showFreeSlots"
+          v-model:hidden-people="hiddenPeople"
+        />
+      </div>
+      <div class="calendar-area">
+        <LobbyCalendar
+          :days="days"
+          :hours="hours"
+          :min-hour="minHour"
+          :current-user="currentUser"
+          :participants="participants"
+          :show-free-slots="showFreeSlots"
+          :time-blocks="timeBlocks"
+          :hidden-people="hiddenPeople"
+          :free-slots-for-day="freeSlotsForDay"
+        />
+      </div>
+      <LobbySummary
+        :free-slots="freeSlots"
+        :my-time-blocks="myTimeBlocks"
+        :days="days"
+        @edit="openEdit"
+        @delete="deleteTimeBlock"
+      />
+    </div>
     <TimeBlockModal
       v-if="showModal"
       :block="editingBlock"
@@ -128,9 +135,44 @@ onMounted(loadTimeBlocks)
 
 <style scoped>
 .lobby-Main {
-  max-width: 1280px;
+  width: 100%;
   margin: 0 auto;
   padding: 1.5rem 2rem;
+}
+.toolbar-area {
+  grid-area: toolbar;
+  min-width: 0;
+}
+.calendar-area {
+  grid-area: calendar;
+  min-width: 0;
+}
+.lobby-layout {
+  display: grid;
+  grid-template-columns: 270px minmax(0, 1fr) 290px;
+  grid-template-areas:
+    '. toolbar .'
+    'mine calendar free';
+  column-gap: 1.5rem;
+  row-gap: 1rem;
+  align-items: start;
+}
+@media (max-width: 1499px) {
+  .lobby-layout {
+    grid-template-columns: minmax(0, 1fr) 320px;
+    grid-template-areas:
+      'toolbar .'
+      'calendar sidebar';
+  }
+}
+@media (max-width: 1099px) {
+  .lobby-layout {
+    grid-template-columns: 1fr;
+    grid-template-areas:
+      'toolbar'
+      'calendar'
+      'sidebar';
+  }
 }
 .filter-popover select {
   padding: 0.5rem 0.75rem;

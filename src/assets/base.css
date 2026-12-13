@@ -1,27 +1,92 @@
 :root {
-  --bg-page: #f6f7f5;
+  --bg-page: #ecefe9;
   --bg-surface: #ffffff;
+  --bg-subtle: #f4f6f3;
   --color-primary: #0f6e4b;
   --color-primary-soft: #e6f6ee;
-  --color-muted: #eceee9;
-  --color-border: #e2e5df;
+  --color-muted: #e3e7e0;
+  --color-border: #d4dad0;
+  --color-grid-line: #e4e8e1;
+  --shadow-card: 0 1px 3px rgba(17, 24, 20, 0.05);
   --text-primary: #111814;
   --text-muted: #5c6560;
   --radius-sm: 8px;
   --radius-md: 12px;
   --radius-lg: 16px;
+
+  /* Gemeinsame freie Slots (Hero = Grün) */
+  --slot-free-bg: #d1fae5;
+  --slot-free-border: #059669;
+  --slot-free-title: #064e3b;
+  --slot-free-meta: #047857;
+
+  /* Eigene Zeiten (Sekundär = Blau) */
+  --block-own-bg: #dbeafe;
+  --block-own-border: #93c5fd;
+  --block-own-accent: #2563eb;
+  --block-own-title: #1e3a8a;
+  --block-own-meta: #1d4ed8;
+
+  /* Andere Teilnehmer (Neutral + linker Akzent) */
+  --block-other-bg: #e7eae5;
+  --block-other-border: #cfd5cc;
+  --block-other-title: #18181b;
+  --block-other-meta: #52525b;
+
+  /* Teilnehmer-Akzente */
+  --member-0: #d97706;
+  --member-1: #7c3aed;
+  --member-2: #e11d48;
+  --member-3: #0d9488;
+
+  /* Neutraler High-Contrast CTA */
+  --cta-bg: #18181b;
+  --cta-fg: #ffffff;
+  --cta-hover: #27272a;
 }
 
 :root.dark{
   --bg-page: #0f1411;
   --bg-surface: #181f1b;
+  --bg-subtle: #141a16;
   --color-primary: #10b981;
   --color-primary-soft: rgba(16, 185, 129, 0.16);
   --color-muted: #242d28;
   --color-border: #2c3731;
+  --color-grid-line: #242d28;
+  --shadow-card: none;
   --text-primary: #eef2ef;
   --text-muted: #9aa69f;
-  button, input, select { color: inherit; }
+
+  /* Gemeinsame freie Slots (deckend!) */
+  --slot-free-bg: #0b2920;
+  --slot-free-border: #1f7a5c;
+  --slot-free-title: #a7f3d0;
+  --slot-free-meta: #6ee7b7;
+
+  /* Eigene Zeiten (deckend!) */
+  --block-own-bg: #132035;
+  --block-own-border: #1e3a5f;
+  --block-own-accent: #60a5fa;
+  --block-own-title: #dbeafe;
+  --block-own-meta: #93c5fd;
+
+  /* Andere Teilnehmer (deckend!) */
+  --block-other-bg: #1f2421;
+  --block-other-border: #2e3531;
+  --block-other-title: #e4e4e7;
+  --block-other-meta: #a1a1aa;
+
+  /* Teilnehmer-Akzente (Dark Mode) */
+  --member-0: #f59e0b;
+  --member-1: #a78bfa;
+  --member-2: #fb7185;
+  --member-3: #2dd4bf;
+
+  /* Neutraler High-Contrast CTA */
+  --cta-bg: #f4f4f5;
+  --cta-fg: #111412;
+  --cta-hover: #e4e4e7;
 }
 
   *,
@@ -56,4 +121,10 @@
     text-rendering: optimizeLegibility;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+  }
+
+  button,
+  input,
+  select {
+    color: inherit;
   }

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { Filter } from '@lucide/vue'
+import { participantAccentVar } from '@/utils/participants'
 
 defineProps<{ participants: string[]; currentUser: string }>()
 
@@ -31,6 +32,8 @@ function getInitials(name: string) {
         v-for="person in participants"
         :key="person"
         :class="{ 'is-me': person === currentUser, 'is-hidden': hiddenPeople.includes(person) }"
+        :style="{ '--member-accent': participantAccentVar(person, participants, currentUser) }"
+        :title="person"
         type="button"
         class="avatar-button"
         @click="togglePerson(person)"
@@ -89,9 +92,10 @@ function getInitials(name: string) {
 </template>
 
 <style scoped>
-.avatar-button.is-hidden {
-  opacity: 0.4;
-  cursor: pointer;
+.avatar {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
 }
 .avatar-button {
   width: 34px;
@@ -100,29 +104,43 @@ function getInitials(name: string) {
   font-weight: 600;
   font-size: 0.8rem;
   background: var(--color-muted);
-  color: var(--text-muted);
-  border: 2px solid var(--bg-page);
+  color: var(--text-primary);
+  border: 2px solid var(--member-accent);
+  cursor: pointer;
+  transition: opacity 0.15s, border-color 0.15s;
+}
+.avatar-button.is-hidden {
+  opacity: 0.38;
+  border-color: var(--color-border);
   cursor: pointer;
 }
 .avatar-button.is-me {
-  background: var(--color-primary-soft);
-  color: var(--color-primary);
+  background: var(--block-own-bg);
+  color: var(--block-own-title);
+  border-color: var(--block-own-accent);
 }
 .toolbar {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 1.25rem;
 }
 .filter-chip {
-  background: var(--color-primary-soft);
-  color: var(--color-primary);
-  border: 1px solid var(--color-primary);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  border: 1px solid var(--color-border);
   border-radius: 6px;
-  padding: 0.3rem 0.6rem;
+  padding: 0 0.65rem;
+  height: 32px;
+  display: inline-flex;
+  align-items: center;
   font-size: 0.85rem;
   font-weight: 500;
+  font-variant-numeric: tabular-nums;
   cursor: pointer;
+  transition: background-color 0.15s;
+}
+.filter-chip:hover {
+  background: var(--color-muted);
 }
 .filters {
   display: flex;
@@ -131,15 +149,20 @@ function getInitials(name: string) {
   position: relative;
 }
 .filter-btn {
-  display: flex;
+  display: inline-flex;
   align-items: center;
   gap: 0.35rem;
   background: var(--bg-surface);
   border: 1px solid var(--color-border);
   border-radius: 6px;
-  padding: 0.3rem 0.7rem;
+  padding: 0 0.7rem;
+  height: 32px;
   font-size: 0.85rem;
   cursor: pointer;
+  transition: background-color 0.15s;
+}
+.filter-btn:hover {
+  background: var(--color-muted);
 }
 .filter-popover {
   position: absolute;
