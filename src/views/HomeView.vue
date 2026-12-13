@@ -2,8 +2,9 @@
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { Sun, Moon } from '@lucide/vue'
+import { useTheme } from '@/composables/useTheme.ts'
 
-const mode = ref<'dark' | 'light'>('light')
+const { mode, setTheme } = useTheme()
 const usage = ref<'create' | 'join'>('create')
 const lobbycode = ref('')
 const router = useRouter()
@@ -30,7 +31,7 @@ function startLobby() {
           type="button"
           class="theme-btn"
           :class="{ active: mode === 'light' }"
-          @click="mode = 'light'"
+          @click="setTheme('light')"
           aria-label="Light Mode"
         >
           <Sun :size="16" />
@@ -39,7 +40,7 @@ function startLobby() {
           type="button"
           class="theme-btn"
           :class="{ active: mode === 'dark' }"
-          @click="mode = 'dark'"
+          @click="setTheme('dark')"
           aria-label="Dark Mode"
         >
           <Moon :size="16" />

@@ -12,6 +12,18 @@
   --radius-lg: 16px;
 }
 
+:root.dark{
+  --bg-page: #0f1411;
+  --bg-surface: #181f1b;
+  --color-primary: #10b981;
+  --color-primary-soft: rgba(16, 185, 129, 0.16);
+  --color-muted: #242d28;
+  --color-border: #2c3731;
+  --text-primary: #eef2ef;
+  --text-muted: #9aa69f;
+  button, input, select { color: inherit; }
+}
+
   *,
   *::before,
   *::after {
