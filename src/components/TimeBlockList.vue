@@ -5,6 +5,7 @@ import type { AxiosResponse } from 'axios'
 import type { Ref } from 'vue'
 import type { TimeBlock } from '../types/TimeBlock'
 import { formatDay, formatTimeRange, groupByDay } from '../utils/timeBlockFormat'
+import TimeBlockForm from './TimeBlockForm.vue'
 
 const timeBlocks: Ref<TimeBlock[]> = ref([])
 const loading = ref(true)
@@ -20,21 +21,27 @@ async function loadTimeBlocks() {
   timeBlocks.value = responseData
 }
 
-// Lifecycle hooks
-onMounted(async () => {
+// Lädt die Liste und setzt Lade-/Fehlerzustand; wird beim Start und nach "created" aufgerufen
+async function refresh() {
   try {
     await loadTimeBlocks()
+    error.value = false
   } catch (e) {
     console.log('Error:', e)
     error.value = true
   } finally {
     loading.value = false
   }
-})
+}
+
+// Lifecycle hooks
+onMounted(refresh)
 </script>
 
 <template>
   <section>
+    <TimeBlockForm @created="refresh" />
+
     <h2>Belegte Zeiten</h2>
 
     <p v-if="loading" class="status">Lade Zeitblöcke…</p>

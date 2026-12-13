@@ -2,6 +2,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { mount, flushPromises } from '@vue/test-utils'
 import axios from 'axios'
 import TimeBlockList from '../TimeBlockList.vue'
+import TimeBlockForm from '../TimeBlockForm.vue'
 import type { TimeBlock } from '../../types/TimeBlock'
 
 // axios durch eine Attrappe ersetzen, damit kein echter HTTP-Request rausgeht
@@ -59,5 +60,19 @@ describe('TimeBlockList', () => {
     await flushPromises()
     expect(wrapper.text()).toContain('Backend nicht erreichbar')
     expect(wrapper.text()).not.toContain('Lade Zeitblöcke…')
+  })
+
+  it('reloads the list when the form emits "created"', async () => {
+    vi.mocked(axios.get).mockResolvedValue({ data: [] })
+    const wrapper = mount(TimeBlockList)
+    await flushPromises()
+    expect(axios.get).toHaveBeenCalledTimes(1)
+
+    vi.mocked(axios.get).mockResolvedValue({ data: blocks })
+    wrapper.findComponent(TimeBlockForm).vm.$emit('created')
+    await flushPromises()
+
+    expect(axios.get).toHaveBeenCalledTimes(2)
+    expect(wrapper.findAll('.card')).toHaveLength(2)
   })
 })

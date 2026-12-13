@@ -26,7 +26,7 @@ so the first request can take about a minute.
 | Light and dark mode, responsive layout                               | ✅     |
 | Unit tests for the component (axios mocked) and helper functions     | ✅     |
 | Deployment on Render                                                 | ✅     |
-| Add a time block via form (`POST /timeblocks`)                       | 🔜     |
+| Add a time block via form (`POST /timeblocks`)                       | ✅     |
 | Show common free time slots                                          | 🔜     |
 
 ✅ done · 🚧 in progress · 🔜 planned
